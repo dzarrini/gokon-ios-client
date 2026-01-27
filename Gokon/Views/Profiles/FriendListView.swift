@@ -5,53 +5,31 @@ struct FriendListView: View {
     @Query(sort: \User.name) private var users: [User]
     @Environment(\.modelContext) private var modelContext
 
-    @State private var showingCreateSheet = false
+    // Get all users except the first one (current user)
+    private var otherUsers: [User] {
+        Array(users.dropFirst())
+    }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                if users.isEmpty {
+                if users.count <= 1 {
                     ContentUnavailableView(
-                        "No Friends",
+                        "No Other Users",
                         systemImage: "person.2",
-                        description: Text("Tap the + button to add your first friend")
+                        description: Text("No other users have created profiles yet")
                     )
                 } else {
                     List {
-                        ForEach(users) { user in
+                        ForEach(otherUsers) { user in
                             NavigationLink(destination: FriendDetailView(user: user)) {
                                 FriendRowView(user: user)
                             }
                         }
-                        .onDelete(perform: deleteFriends)
                     }
                 }
             }
-            .navigationTitle("Friends")
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingCreateSheet = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-
-                if !users.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        EditButton()
-                    }
-                }
-            }
-            .sheet(isPresented: $showingCreateSheet) {
-                CreateFriendView()
-            }
-        }
-    }
-
-    private func deleteFriends(at offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(users[index])
+            .navigationTitle("All Users")
         }
     }
 }

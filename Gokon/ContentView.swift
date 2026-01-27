@@ -10,6 +10,8 @@ import SwiftData
 
 
 struct ContentView: View {
+    @Query(sort: \User.name) private var users: [User]
+
     var body: some View {
         TabView {
             EventListView()
@@ -19,22 +21,20 @@ struct ContentView: View {
 
             FriendListView()
                 .tabItem {
-                    Label("Friends", systemImage: "person.2")
+                    Label("Users", systemImage: "person.2")
                 }
 
-            SettingsView()
-                .tabItem {
-                    Label("Settings", systemImage: "gear")
-                }
-        }
-    }
-}
-
-struct SettingsView: View {
-    var body: some View {
-        NavigationStack {
-            Text("Settings")
-                .navigationTitle("Settings")
+            if let currentUser = users.first {
+                MyProfileView(user: currentUser)
+                    .tabItem {
+                        Label("My Profile", systemImage: "person.circle")
+                    }
+            } else {
+                CreateFirstUserView()
+                    .tabItem {
+                        Label("My Profile", systemImage: "person.circle")
+                    }
+            }
         }
     }
 }
