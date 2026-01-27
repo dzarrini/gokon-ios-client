@@ -2,11 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct MyProfileView: View {
-    @Environment(\.modelContext) private var modelContext
-
-    @Bindable var user: User
-
-    @State private var showingEditSheet = false
+    let user: User
 
     var body: some View {
         NavigationStack {
@@ -84,18 +80,6 @@ struct MyProfileView: View {
             }
             .navigationTitle("My Profile")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingEditSheet = true
-                    } label: {
-                        Label("Edit", systemImage: "pencil")
-                    }
-                }
-            }
-            .sheet(isPresented: $showingEditSheet) {
-                EditFriendView(user: user)
-            }
         }
     }
 }

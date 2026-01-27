@@ -30,6 +30,13 @@ struct FriendListView: View {
                             NavigationLink(destination: FriendDetailView(user: friend)) {
                                 FriendRowView(user: friend)
                             }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button(role: .destructive) {
+                                    removeFriend(friend)
+                                } label: {
+                                    Label("Remove", systemImage: "person.badge.minus")
+                                }
+                            }
                         }
                     }
                 }
@@ -51,6 +58,18 @@ struct FriendListView: View {
                     AddFriendSheet(user: currentUser)
                 }
             }
+        }
+    }
+
+    private func removeFriend(_ friend: User) {
+        guard let currentUser = currentUser else { return }
+
+        // Remove bidirectionally
+        if let index = currentUser.friends.firstIndex(where: { $0.id == friend.id }) {
+            currentUser.friends.remove(at: index)
+        }
+        if let index = friend.friends.firstIndex(where: { $0.id == currentUser.id }) {
+            friend.friends.remove(at: index)
         }
     }
 }
