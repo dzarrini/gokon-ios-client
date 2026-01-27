@@ -7,7 +7,6 @@ struct MyProfileView: View {
     @Bindable var user: User
 
     @State private var showingEditSheet = false
-    @State private var showingAddFriendSheet = false
 
     var body: some View {
         NavigationStack {
@@ -80,77 +79,6 @@ struct MyProfileView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-
-                    // Friends section
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack {
-                            Text("My Friends")
-                                .font(.headline)
-                            Spacer()
-                            Button {
-                                showingAddFriendSheet = true
-                            } label: {
-                                Image(systemName: "plus.circle.fill")
-                                    .foregroundStyle(.blue)
-                            }
-                        }
-                        .padding(.horizontal)
-
-                        if user.friends.isEmpty {
-                            Text("No friends yet. Search for friends by their User ID to add them.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 20)
-                                .padding(.horizontal)
-                        } else {
-                            ForEach(user.friends) { friend in
-                                NavigationLink(destination: FriendDetailView(user: friend)) {
-                                    HStack(spacing: 12) {
-                                        if let photoData = friend.photoData,
-                                           let uiImage = UIImage(data: photoData) {
-                                            Image(uiImage: uiImage)
-                                                .resizable()
-                                                .scaledToFill()
-                                                .frame(width: 40, height: 40)
-                                                .clipShape(Circle())
-                                        } else {
-                                            Circle()
-                                                .fill(Color.gray.opacity(0.3))
-                                                .frame(width: 40, height: 40)
-                                                .overlay {
-                                                    Image(systemName: "person.fill")
-                                                        .font(.caption)
-                                                        .foregroundStyle(.gray)
-                                                }
-                                        }
-
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(friend.name)
-                                                .font(.subheadline)
-                                                .fontWeight(.medium)
-
-                                            Text("\(friend.age) years • \(friend.gender)")
-                                                .font(.caption)
-                                                .foregroundStyle(.secondary)
-                                        }
-
-                                        Spacer()
-
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                    }
-                                }
-                                .buttonStyle(.plain)
-                                .padding()
-                                .background(Color(.systemGray6))
-                                .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .padding(.horizontal)
-                            }
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical)
             }
@@ -167,9 +95,6 @@ struct MyProfileView: View {
             }
             .sheet(isPresented: $showingEditSheet) {
                 EditFriendView(user: user)
-            }
-            .sheet(isPresented: $showingAddFriendSheet) {
-                AddFriendSheet(user: user)
             }
         }
     }
