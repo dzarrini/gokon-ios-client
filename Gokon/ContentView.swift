@@ -6,19 +6,40 @@
 //
 
 import SwiftUI
+import SwiftData
+
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            EventListView()
+                .tabItem {
+                    Label("Events", systemImage: "calendar")
+                }
+
+            ProfileListView()
+                .tabItem {
+                    Label("Profiles", systemImage: "person.2")
+                }
+
+            SettingsView()
+                .tabItem {
+                    Label("Settings", systemImage: "gear")
+                }
         }
-        .padding()
+    }
+}
+
+struct SettingsView: View {
+    var body: some View {
+        NavigationStack {
+            Text("Settings")
+                .navigationTitle("Settings")
+        }
     }
 }
 
 #Preview {
     ContentView()
+        .modelContainer(PreviewData.shared.container)
 }

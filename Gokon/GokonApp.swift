@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct GokonApp: App {
@@ -13,5 +14,6 @@ struct GokonApp: App {
         WindowGroup {
             ContentView()
         }
+        .modelContainer(for: [User.self, Event.self, Group.self])
     }
 }
