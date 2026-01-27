@@ -16,26 +16,34 @@ struct EventListView: View {
         case past = "Past"
     }
 
+    private var myEvents: [Event] {
+        guard let currentUser = currentUser else { return [] }
+        return events.filter { event in
+            event.organizers.contains(where: { $0.id == currentUser.id }) ||
+            event.participants.contains(where: { $0.id == currentUser.id })
+        }
+    }
+
     private var filteredEvents: [Event] {
         let now = Date()
         switch selectedFilter {
         case .all:
-            return events
+            return myEvents
         case .upcoming:
-            return events.filter { $0.eventDate >= now }
+            return myEvents.filter { $0.eventDate >= now }
         case .past:
-            return events.filter { $0.eventDate < now }
+            return myEvents.filter { $0.eventDate < now }
         }
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                if events.isEmpty {
+                if myEvents.isEmpty {
                     ContentUnavailableView(
                         "No Events",
                         systemImage: "calendar",
-                        description: Text("Tap the + button to create your first event")
+                        description: Text("Create an event or get invited to one")
                     )
                 } else if filteredEvents.isEmpty {
                     ContentUnavailableView(
