@@ -3,14 +3,7 @@ import SwiftData
 
 
 struct FriendDetailView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Environment(\.dismiss) private var dismiss
-
-    @Bindable var user: User
-
-    @State private var showingEditSheet = false
-    @State private var showingDeleteAlert = false
-    @State private var showingAddFriendSheet = false
+    let user: User
 
     var body: some View {
         ScrollView {
@@ -83,18 +76,9 @@ struct FriendDetailView: View {
 
                 // Friends section
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        Text("Friends")
-                            .font(.headline)
-                        Spacer()
-                        Button {
-                            showingAddFriendSheet = true
-                        } label: {
-                            Image(systemName: "plus.circle.fill")
-                                .foregroundStyle(.blue)
-                        }
-                    }
-                    .padding(.horizontal)
+                    Text("Friends")
+                        .font(.headline)
+                        .padding(.horizontal)
 
                     if user.friends.isEmpty {
                         Text("No friends yet")
@@ -151,46 +135,8 @@ struct FriendDetailView: View {
             }
             .padding(.vertical)
         }
-        .navigationTitle("Friend")
+        .navigationTitle(user.name)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button {
-                        showingEditSheet = true
-                    } label: {
-                        Label("Edit", systemImage: "pencil")
-                    }
-
-                    Button(role: .destructive) {
-                        showingDeleteAlert = true
-                    } label: {
-                        Label("Delete", systemImage: "trash")
-                    }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                }
-            }
-        }
-        .sheet(isPresented: $showingEditSheet) {
-            EditFriendView(user: user)
-        }
-        .sheet(isPresented: $showingAddFriendSheet) {
-            AddFriendSheet(user: user)
-        }
-        .alert("Delete Friend", isPresented: $showingDeleteAlert) {
-            Button("Cancel", role: .cancel) {}
-            Button("Delete", role: .destructive) {
-                deleteFriend()
-            }
-        } message: {
-            Text("Are you sure you want to delete this friend? This action cannot be undone.")
-        }
-    }
-
-    private func deleteFriend() {
-        modelContext.delete(user)
-        dismiss()
     }
 }
 

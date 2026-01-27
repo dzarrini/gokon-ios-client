@@ -3,33 +3,54 @@ import SwiftData
 
 struct FriendListView: View {
     @Query(sort: \User.name) private var users: [User]
-    @Environment(\.modelContext) private var modelContext
 
-    // Get all users except the first one (current user)
-    private var otherUsers: [User] {
-        Array(users.dropFirst())
+    @State private var showingAddFriendSheet = false
+
+    // Current user is the first user
+    private var currentUser: User? {
+        users.first
+    }
+
+    private var friends: [User] {
+        currentUser?.friends ?? []
     }
 
     var body: some View {
         NavigationStack {
             ZStack {
-                if users.count <= 1 {
+                if friends.isEmpty {
                     ContentUnavailableView(
-                        "No Other Users",
+                        "No Friends Yet",
                         systemImage: "person.2",
-                        description: Text("No other users have created profiles yet")
+                        description: Text("Tap the + button to search and add friends by their User ID")
                     )
                 } else {
                     List {
-                        ForEach(otherUsers) { user in
-                            NavigationLink(destination: FriendDetailView(user: user)) {
-                                FriendRowView(user: user)
+                        ForEach(friends) { friend in
+                            NavigationLink(destination: FriendDetailView(user: friend)) {
+                                FriendRowView(user: friend)
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("All Users")
+            .navigationTitle("Friends")
+            .toolbar {
+                if let _ = currentUser {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            showingAddFriendSheet = true
+                        } label: {
+                            Image(systemName: "plus")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: $showingAddFriendSheet) {
+                if let currentUser = currentUser {
+                    AddFriendSheet(user: currentUser)
+                }
+            }
         }
     }
 }

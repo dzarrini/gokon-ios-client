@@ -21,7 +21,7 @@ struct ContentView: View {
 
             FriendListView()
                 .tabItem {
-                    Label("Users", systemImage: "person.2")
+                    Label("Friends", systemImage: "person.2")
                 }
 
             if let currentUser = users.first {
