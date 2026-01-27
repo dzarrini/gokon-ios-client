@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 
-struct ProfileDetailView: View {
+struct FriendDetailView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
@@ -14,7 +14,7 @@ struct ProfileDetailView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
-                ProfileHeaderView(user: user)
+                FriendHeaderView(user: user)
 
                 if !user.bio.isEmpty {
                     VStack(alignment: .leading, spacing: 8) {
@@ -82,7 +82,7 @@ struct ProfileDetailView: View {
             }
             .padding(.vertical)
         }
-        .navigationTitle("Profile")
+        .navigationTitle("Friend")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -104,19 +104,19 @@ struct ProfileDetailView: View {
             }
         }
         .sheet(isPresented: $showingEditSheet) {
-            EditProfileView(user: user)
+            EditFriendView(user: user)
         }
-        .alert("Delete Profile", isPresented: $showingDeleteAlert) {
+        .alert("Delete Friend", isPresented: $showingDeleteAlert) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
-                deleteProfile()
+                deleteFriend()
             }
         } message: {
-            Text("Are you sure you want to delete this profile? This action cannot be undone.")
+            Text("Are you sure you want to delete this friend? This action cannot be undone.")
         }
     }
 
-    private func deleteProfile() {
+    private func deleteFriend() {
         modelContext.delete(user)
         dismiss()
     }
@@ -177,7 +177,7 @@ struct FlowLayout: Layout {
 
 #Preview {
     NavigationStack {
-        ProfileDetailView(user: PreviewData.shared.user1)
+        FriendDetailView(user: PreviewData.shared.user1)
             .modelContainer(PreviewData.shared.container)
     }
 }

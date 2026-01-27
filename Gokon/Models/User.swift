@@ -20,6 +20,9 @@ final class User {
     @Relationship(deleteRule: .nullify)
     var participatingEvents: [Event] = []
 
+    @Relationship(deleteRule: .nullify)
+    var friends: [User] = []
+
     init(
         id: UUID = UUID(),
         name: String,

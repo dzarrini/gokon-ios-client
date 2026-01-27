@@ -1,7 +1,7 @@
 import SwiftUI
 import SwiftData
 
-struct ProfileListView: View {
+struct FriendListView: View {
     @Query(sort: \User.name) private var users: [User]
     @Environment(\.modelContext) private var modelContext
 
@@ -12,22 +12,22 @@ struct ProfileListView: View {
             ZStack {
                 if users.isEmpty {
                     ContentUnavailableView(
-                        "No Profiles",
+                        "No Friends",
                         systemImage: "person.2",
-                        description: Text("Tap the + button to create your first profile")
+                        description: Text("Tap the + button to add your first friend")
                     )
                 } else {
                     List {
                         ForEach(users) { user in
-                            NavigationLink(destination: ProfileDetailView(user: user)) {
-                                ProfileRowView(user: user)
+                            NavigationLink(destination: FriendDetailView(user: user)) {
+                                FriendRowView(user: user)
                             }
                         }
-                        .onDelete(perform: deleteProfiles)
+                        .onDelete(perform: deleteFriends)
                     }
                 }
             }
-            .navigationTitle("Profiles")
+            .navigationTitle("Friends")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
@@ -44,12 +44,12 @@ struct ProfileListView: View {
                 }
             }
             .sheet(isPresented: $showingCreateSheet) {
-                CreateProfileView()
+                CreateFriendView()
             }
         }
     }
 
-    private func deleteProfiles(at offsets: IndexSet) {
+    private func deleteFriends(at offsets: IndexSet) {
         for index in offsets {
             modelContext.delete(users[index])
         }
@@ -57,6 +57,6 @@ struct ProfileListView: View {
 }
 
 #Preview {
-    ProfileListView()
+    FriendListView()
         .modelContainer(PreviewData.shared.container)
 }

@@ -1,11 +1,11 @@
 import SwiftUI
 
-struct ProfileRowView: View {
+struct FriendRowView: View {
     let user: User
 
     var body: some View {
         HStack(spacing: 12) {
-            // Profile photo
+            // Friend photo
             if let photoData = user.photoData,
                let uiImage = UIImage(data: photoData) {
                 Image(uiImage: uiImage)
@@ -48,7 +48,7 @@ struct ProfileRowView: View {
 
 #Preview {
     List {
-        ProfileRowView(user: PreviewData.shared.user1)
-        ProfileRowView(user: PreviewData.shared.user2)
+        FriendRowView(user: PreviewData.shared.user1)
+        FriendRowView(user: PreviewData.shared.user2)
     }
 }

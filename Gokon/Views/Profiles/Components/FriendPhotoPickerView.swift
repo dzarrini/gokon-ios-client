@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotosUI
 
-struct ProfilePhotoPickerView: View {
+struct FriendPhotoPickerView: View {
     @Binding var photoData: Data?
     @State private var selectedItem: PhotosPickerItem?
 
@@ -46,5 +46,5 @@ struct ProfilePhotoPickerView: View {
 
 #Preview {
     @Previewable @State var photoData: Data? = nil
-    ProfilePhotoPickerView(photoData: $photoData)
+    FriendPhotoPickerView(photoData: $photoData)
 }

@@ -41,19 +41,21 @@ struct EventInfoSection: View {
                 }
             }
 
-            if let organizer = event.organizer {
+            if !event.organizers.isEmpty {
                 HStack(spacing: 12) {
                     Image(systemName: "person.fill")
                         .foregroundStyle(.green)
                         .frame(width: 24)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Organizer")
+                        Text(event.organizers.count == 1 ? "Organizer" : "Organizers")
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
-                        Text(organizer.name)
-                            .font(.body)
+                        ForEach(event.organizers) { organizer in
+                            Text(organizer.name)
+                                .font(.body)
+                        }
                     }
                 }
             }

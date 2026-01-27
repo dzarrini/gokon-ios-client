@@ -3,7 +3,7 @@ import PhotosUI
 import SwiftData
 
 
-struct CreateProfileView: View {
+struct CreateFriendView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
 
@@ -23,7 +23,7 @@ struct CreateProfileView: View {
         NavigationStack {
             Form {
                 Section {
-                    ProfilePhotoPickerView(photoData: $photoData)
+                    FriendPhotoPickerView(photoData: $photoData)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .listRowBackground(Color.clear)
                 }
@@ -48,7 +48,7 @@ struct CreateProfileView: View {
                         .lineLimit(2...4)
                 }
             }
-            .navigationTitle("New Profile")
+            .navigationTitle("New Friend")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -59,7 +59,7 @@ struct CreateProfileView: View {
 
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        saveProfile()
+                        saveFriend()
                     }
                     .disabled(name.isEmpty)
                 }
@@ -72,7 +72,7 @@ struct CreateProfileView: View {
         }
     }
 
-    private func saveProfile() {
+    private func saveFriend() {
         guard !name.isEmpty else {
             errorMessage = "Name is required"
             showingError = true
@@ -99,6 +99,6 @@ struct CreateProfileView: View {
 }
 
 #Preview {
-    CreateProfileView()
+    CreateFriendView()
         .modelContainer(PreviewData.shared.container)
 }

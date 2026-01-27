@@ -10,7 +10,7 @@ struct CreateEventView: View {
     @State private var eventDate = Date()
     @State private var location = ""
     @State private var notes = ""
-    @State private var selectedOrganizerId: UUID?
+    @State private var selectedOrganizerIds: Set<UUID> = []
 
     @State private var showingError = false
     @State private var errorMessage = ""
@@ -30,12 +30,24 @@ struct CreateEventView: View {
                 }
 
                 if !users.isEmpty {
-                    Section("Organizer") {
-                        Picker("Organizer", selection: $selectedOrganizerId) {
-                            Text("None").tag(nil as UUID?)
-
-                            ForEach(users) { user in
-                                Text(user.name).tag(user.id as UUID?)
+                    Section("Organizers") {
+                        ForEach(users) { user in
+                            Button {
+                                if selectedOrganizerIds.contains(user.id) {
+                                    selectedOrganizerIds.remove(user.id)
+                                } else {
+                                    selectedOrganizerIds.insert(user.id)
+                                }
+                            } label: {
+                                HStack {
+                                    Text(user.name)
+                                        .foregroundStyle(.primary)
+                                    Spacer()
+                                    if selectedOrganizerIds.contains(user.id) {
+                                        Image(systemName: "checkmark")
+                                            .foregroundStyle(.blue)
+                                    }
+                                }
                             }
                         }
                     }
@@ -72,14 +84,14 @@ struct CreateEventView: View {
             return
         }
 
-        let organizer = users.first(where: { $0.id == selectedOrganizerId })
+        let organizers = users.filter { selectedOrganizerIds.contains($0.id) }
 
         let event = Event(
             name: name,
             eventDate: eventDate,
             location: location,
             notes: notes,
-            organizer: organizer
+            organizers: organizers
         )
 
         modelContext.insert(event)

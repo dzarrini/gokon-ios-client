@@ -17,9 +17,9 @@ struct ContentView: View {
                     Label("Events", systemImage: "calendar")
                 }
 
-            ProfileListView()
+            FriendListView()
                 .tabItem {
-                    Label("Profiles", systemImage: "person.2")
+                    Label("Friends", systemImage: "person.2")
                 }
 
             SettingsView()

@@ -80,7 +80,7 @@ class PreviewData {
                 eventDate: Date().addingTimeInterval(7 * 24 * 60 * 60), // 1 week from now
                 location: "Cafe Lumiere, Downtown",
                 notes: "Casual meet and greet event",
-                organizer: user1,
+                organizers: [user1],
                 participants: [user1, user2, user3, user4, user5, user6]
             )
 

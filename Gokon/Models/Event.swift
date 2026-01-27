@@ -11,7 +11,7 @@ final class Event {
 
     // Relationships
     @Relationship(deleteRule: .nullify, inverse: \User.organizedEvents)
-    var organizer: User?
+    var organizers: [User]
 
     @Relationship(deleteRule: .nullify, inverse: \User.participatingEvents)
     var participants: [User]
@@ -22,7 +22,7 @@ final class Event {
         eventDate: Date,
         location: String = "",
         notes: String = "",
-        organizer: User? = nil,
+        organizers: [User] = [],
         participants: [User] = []
     ) {
         self.id = id
@@ -30,7 +30,7 @@ final class Event {
         self.eventDate = eventDate
         self.location = location
         self.notes = notes
-        self.organizer = organizer
+        self.organizers = organizers
         self.participants = participants
     }
 }

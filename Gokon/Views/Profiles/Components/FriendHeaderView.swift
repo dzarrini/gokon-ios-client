@@ -1,11 +1,11 @@
 import SwiftUI
 
-struct ProfileHeaderView: View {
+struct FriendHeaderView: View {
     let user: User
 
     var body: some View {
         VStack(spacing: 16) {
-            // Profile photo
+            // Friend photo
             if let photoData = user.photoData,
                let uiImage = UIImage(data: photoData) {
                 Image(uiImage: uiImage)
@@ -48,5 +48,5 @@ struct ProfileHeaderView: View {
 }
 
 #Preview {
-    ProfileHeaderView(user: PreviewData.shared.user1)
+    FriendHeaderView(user: PreviewData.shared.user1)
 }

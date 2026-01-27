@@ -3,7 +3,7 @@ import PhotosUI
 import SwiftData
 
 
-struct EditProfileView: View {
+struct EditFriendView: View {
     @Environment(\.dismiss) private var dismiss
     @Bindable var user: User
 
@@ -33,7 +33,7 @@ struct EditProfileView: View {
         NavigationStack {
             Form {
                 Section {
-                    ProfilePhotoPickerView(photoData: $photoData)
+                    FriendPhotoPickerView(photoData: $photoData)
                         .frame(maxWidth: .infinity, alignment: .center)
                         .listRowBackground(Color.clear)
                 }
@@ -58,7 +58,7 @@ struct EditProfileView: View {
                         .lineLimit(2...4)
                 }
             }
-            .navigationTitle("Edit Profile")
+            .navigationTitle("Edit Friend")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -106,6 +106,6 @@ struct EditProfileView: View {
 }
 
 #Preview {
-    EditProfileView(user: PreviewData.shared.user1)
+    EditFriendView(user: PreviewData.shared.user1)
         .modelContainer(PreviewData.shared.container)
 }
