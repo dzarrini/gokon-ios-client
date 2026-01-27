@@ -3,6 +3,7 @@ import SwiftData
 
 struct ParticipantListSection: View {
     @Bindable var event: Event
+    let isOrganizer: Bool
     @State private var showingAddSheet = false
 
     var body: some View {
@@ -13,11 +14,13 @@ struct ParticipantListSection: View {
 
                 Spacer()
 
-                Button {
-                    showingAddSheet = true
-                } label: {
-                    Image(systemName: "plus.circle.fill")
-                        .foregroundStyle(.blue)
+                if isOrganizer {
+                    Button {
+                        showingAddSheet = true
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .foregroundStyle(.blue)
+                    }
                 }
             }
 
@@ -61,11 +64,13 @@ struct ParticipantListSection: View {
 
                         Spacer()
 
-                        Button(role: .destructive) {
-                            removeParticipant(participant)
-                        } label: {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundStyle(.red.opacity(0.6))
+                        if isOrganizer {
+                            Button(role: .destructive) {
+                                removeParticipant(participant)
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .foregroundStyle(.red.opacity(0.6))
+                            }
                         }
                     }
                     .padding(.vertical, 4)
@@ -85,7 +90,7 @@ struct ParticipantListSection: View {
 }
 
 #Preview {
-    ParticipantListSection(event: PreviewData.shared.event1)
+    ParticipantListSection(event: PreviewData.shared.event1, isOrganizer: true)
         .modelContainer(PreviewData.shared.container)
         .padding()
 }

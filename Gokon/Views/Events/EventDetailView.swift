@@ -7,9 +7,15 @@ struct EventDetailView: View {
     @Environment(\.dismiss) private var dismiss
 
     @Bindable var event: Event
+    let currentUser: User?
 
     @State private var showingEditSheet = false
     @State private var showingDeleteAlert = false
+
+    private var isOrganizer: Bool {
+        guard let currentUser = currentUser else { return false }
+        return event.organizers.contains(where: { $0.id == currentUser.id })
+    }
 
     var body: some View {
         ScrollView {
@@ -17,7 +23,7 @@ struct EventDetailView: View {
                 EventInfoSection(event: event)
                     .padding(.horizontal)
 
-                ParticipantListSection(event: event)
+                ParticipantListSection(event: event, isOrganizer: isOrganizer)
                     .padding(.horizontal)
             }
             .padding(.vertical)
@@ -25,21 +31,23 @@ struct EventDetailView: View {
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button {
-                        showingEditSheet = true
-                    } label: {
-                        Label("Edit", systemImage: "pencil")
-                    }
+            if isOrganizer {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button {
+                            showingEditSheet = true
+                        } label: {
+                            Label("Edit", systemImage: "pencil")
+                        }
 
-                    Button(role: .destructive) {
-                        showingDeleteAlert = true
+                        Button(role: .destructive) {
+                            showingDeleteAlert = true
+                        } label: {
+                            Label("Delete", systemImage: "trash")
+                        }
                     } label: {
-                        Label("Delete", systemImage: "trash")
+                        Image(systemName: "ellipsis.circle")
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
                 }
             }
         }
@@ -64,7 +72,7 @@ struct EventDetailView: View {
 
 #Preview {
     NavigationStack {
-        EventDetailView(event: PreviewData.shared.event1)
+        EventDetailView(event: PreviewData.shared.event1, currentUser: PreviewData.shared.user1)
             .modelContainer(PreviewData.shared.container)
     }
 }

@@ -81,7 +81,7 @@ class PreviewData {
                 location: "Cafe Lumiere, Downtown",
                 notes: "Casual meet and greet event",
                 organizers: [user1],
-                participants: [user1, user2, user3, user4, user5, user6]
+                participants: [user1, user2, user3, user5, user6]
             )
 
             // Setup friend relationships

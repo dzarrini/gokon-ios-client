@@ -5,6 +5,8 @@ struct EventListView: View {
     @Query(sort: \Event.eventDate, order: .forward) private var events: [Event]
     @Environment(\.modelContext) private var modelContext
 
+    let currentUser: User?
+
     @State private var showingCreateSheet = false
     @State private var selectedFilter: EventFilter = .upcoming
 
@@ -44,11 +46,19 @@ struct EventListView: View {
                 } else {
                     List {
                         ForEach(filteredEvents) { event in
-                            NavigationLink(destination: EventDetailView(event: event)) {
+                            NavigationLink(destination: EventDetailView(event: event, currentUser: currentUser)) {
                                 EventRowView(event: event)
                             }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if isOrganizer(of: event) {
+                                    Button(role: .destructive) {
+                                        modelContext.delete(event)
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                            }
                         }
-                        .onDelete(perform: deleteEvents)
                     }
                 }
             }
@@ -80,14 +90,13 @@ struct EventListView: View {
         }
     }
 
-    private func deleteEvents(at offsets: IndexSet) {
-        for index in offsets {
-            modelContext.delete(filteredEvents[index])
-        }
+    private func isOrganizer(of event: Event) -> Bool {
+        guard let currentUser = currentUser else { return false }
+        return event.organizers.contains(where: { $0.id == currentUser.id })
     }
 }
 
 #Preview {
-    EventListView()
+    EventListView(currentUser: PreviewData.shared.user1)
         .modelContainer(PreviewData.shared.container)
 }

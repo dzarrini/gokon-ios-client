@@ -14,7 +14,7 @@ struct ContentView: View {
 
     var body: some View {
         TabView {
-            EventListView()
+            EventListView(currentUser: users.first)
                 .tabItem {
                     Label("Events", systemImage: "calendar")
                 }
