@@ -84,10 +84,13 @@ class PreviewData {
                 participants: [user1, user2, user3, user5, user6]
             )
 
-            // Setup friend relationships
+            // Setup bidirectional friend relationships
             user1.friends = [user2, user3, user4]
             user2.friends = [user1, user5]
             user3.friends = [user1, user6]
+            user4.friends = [user1]
+            user5.friends = [user2]
+            user6.friends = [user3]
 
             // Insert into context
             container.mainContext.insert(user1)

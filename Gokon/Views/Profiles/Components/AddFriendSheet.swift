@@ -128,7 +128,9 @@ struct AddFriendSheet: View {
             return
         }
 
+        // Add friend bidirectionally
         user.friends.append(friend)
+        friend.friends.append(user)
         dismiss()
     }
 }
