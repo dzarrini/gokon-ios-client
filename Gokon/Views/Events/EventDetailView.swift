@@ -17,16 +17,8 @@ struct EventDetailView: View {
                 EventInfoSection(event: event)
                     .padding(.horizontal)
 
-                VStack(alignment: .leading, spacing: 16) {
-                    ParticipantListSection(event: event)
-                        .padding(.horizontal)
-
-                    Divider()
-                        .padding(.horizontal)
-
-                    GroupAssignmentSection(event: event)
-                        .padding(.horizontal)
-                }
+                ParticipantListSection(event: event)
+                    .padding(.horizontal)
             }
             .padding(.vertical)
         }

@@ -14,6 +14,6 @@ struct GokonApp: App {
         WindowGroup {
             ContentView()
         }
-        .modelContainer(for: [User.self, Event.self, Group.self])
+        .modelContainer(for: [User.self, Event.self])
     }
 }

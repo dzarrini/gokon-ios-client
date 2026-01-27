@@ -18,12 +18,8 @@ class PreviewData {
     // Sample event
     let event1: Event
 
-    // Sample groups
-    let group1: Group
-    let group2: Group
-
     init() {
-        let schema = Schema([User.self, Event.self, Group.self])
+        let schema = Schema([User.self, Event.self])
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
 
         do {
@@ -88,24 +84,6 @@ class PreviewData {
                 participants: [user1, user2, user3, user4, user5, user6]
             )
 
-            // Create sample groups
-            group1 = Group(
-                name: "Group A",
-                groupNumber: 1,
-                event: event1,
-                members: [user1, user2, user3]
-            )
-
-            group2 = Group(
-                name: "Group B",
-                groupNumber: 2,
-                event: event1,
-                members: [user4, user5, user6]
-            )
-
-            // Add groups to event
-            event1.groups = [group1, group2]
-
             // Insert into context
             container.mainContext.insert(user1)
             container.mainContext.insert(user2)
@@ -114,8 +92,6 @@ class PreviewData {
             container.mainContext.insert(user5)
             container.mainContext.insert(user6)
             container.mainContext.insert(event1)
-            container.mainContext.insert(group1)
-            container.mainContext.insert(group2)
 
         } catch {
             fatalError("Failed to create preview container: \(error.localizedDescription)")

@@ -76,12 +76,6 @@ struct EventRowView: View {
                 }
 
                 Spacer()
-
-                if !event.groups.isEmpty {
-                    Label("\(event.groups.count)", systemImage: "rectangle.3.group")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
             }
         }
         .padding(.vertical, 4)

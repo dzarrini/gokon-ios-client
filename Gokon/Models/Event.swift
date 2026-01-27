@@ -16,9 +16,6 @@ final class Event {
     @Relationship(deleteRule: .nullify, inverse: \User.participatingEvents)
     var participants: [User]
 
-    @Relationship(deleteRule: .cascade, inverse: \Group.event)
-    var groups: [Group]
-
     init(
         id: UUID = UUID(),
         name: String,
@@ -26,8 +23,7 @@ final class Event {
         location: String = "",
         notes: String = "",
         organizer: User? = nil,
-        participants: [User] = [],
-        groups: [Group] = []
+        participants: [User] = []
     ) {
         self.id = id
         self.name = name
@@ -36,6 +32,5 @@ final class Event {
         self.notes = notes
         self.organizer = organizer
         self.participants = participants
-        self.groups = groups
     }
 }
