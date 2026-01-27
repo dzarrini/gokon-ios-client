@@ -8,7 +8,17 @@ struct AddParticipantSheet: View {
     @Bindable var event: Event
 
     private var availableUsers: [User] {
-        allUsers.filter { user in
+        // Get all friends of all organizers
+        var organizerFriends: Set<UUID> = []
+        for organizer in event.organizers {
+            for friend in organizer.friends {
+                organizerFriends.insert(friend.id)
+            }
+        }
+
+        // Filter to show only friends of organizers who are not already participants
+        return allUsers.filter { user in
+            organizerFriends.contains(user.id) &&
             !event.participants.contains(where: { $0.id == user.id })
         }
     }
@@ -18,9 +28,9 @@ struct AddParticipantSheet: View {
             ZStack {
                 if availableUsers.isEmpty {
                     ContentUnavailableView(
-                        "No Available Users",
+                        "No Available Friends",
                         systemImage: "person.2.slash",
-                        description: Text("All users are already participants, or no profiles exist")
+                        description: Text("Organizers can only add their friends. All friends are already participants, or organizers have no friends.")
                     )
                 } else {
                     List {

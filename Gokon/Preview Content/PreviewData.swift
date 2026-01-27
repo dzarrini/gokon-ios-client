@@ -84,6 +84,11 @@ class PreviewData {
                 participants: [user1, user2, user3, user4, user5, user6]
             )
 
+            // Setup friend relationships
+            user1.friends = [user2, user3, user4]
+            user2.friends = [user1, user5]
+            user3.friends = [user1, user6]
+
             // Insert into context
             container.mainContext.insert(user1)
             container.mainContext.insert(user2)
