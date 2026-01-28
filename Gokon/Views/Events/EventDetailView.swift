@@ -121,7 +121,8 @@ struct RSVPResponseSection: View {
                     color: .green,
                     isSelected: currentStatus == .accepted
                 ) {
-                    onRespond(.accepted)
+                    // Toggle: if already accepted, set to pending; otherwise accept
+                    onRespond(currentStatus == .accepted ? .pending : .accepted)
                 }
 
                 RSVPButton(
@@ -130,15 +131,21 @@ struct RSVPResponseSection: View {
                     color: .red,
                     isSelected: currentStatus == .declined
                 ) {
-                    onRespond(.declined)
+                    // Toggle: if already declined, set to pending; otherwise decline
+                    onRespond(currentStatus == .declined ? .pending : .declined)
                 }
             }
 
-            if currentStatus != .pending {
-                Text("You have \(currentStatus == .accepted ? "accepted" : "declined") this event")
+            switch currentStatus {
+            case .accepted:
+                Text("You have accepted this event. Tap again to undo.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-            } else {
+            case .declined:
+                Text("You have declined this event. Tap again to undo.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            case .pending:
                 Text("Please respond to this event invitation")
                     .font(.caption)
                     .foregroundStyle(.secondary)
