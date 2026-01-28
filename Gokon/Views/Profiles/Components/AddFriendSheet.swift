@@ -7,22 +7,23 @@ struct AddFriendSheet: View {
 
     @Bindable var user: User
 
-    @State private var userIdInput = ""
+    @State private var inviteCodeInput = ""
     @State private var showingError = false
     @State private var errorMessage = ""
 
     private var matchingUser: User? {
         let currentFriendIds = Set(user.friends.map { $0.id })
+        let normalizedInput = inviteCodeInput.uppercased().trimmingCharacters(in: .whitespaces)
 
-        guard !userIdInput.isEmpty else { return nil }
+        guard !normalizedInput.isEmpty else { return nil }
 
         return allUsers.first { potentialFriend in
             // Don't show the user themselves
             potentialFriend.id != user.id &&
             // Don't show already added friends
             !currentFriendIds.contains(potentialFriend.id) &&
-            // Match by User ID
-            potentialFriend.id.uuidString.lowercased().contains(userIdInput.lowercased())
+            // Match by invite code (exact match)
+            potentialFriend.inviteCode == normalizedInput
         }
     }
 
@@ -30,23 +31,23 @@ struct AddFriendSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Enter your friend's User ID to add them")
+                    Text("Enter your friend's invite code to add them")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .listRowBackground(Color.clear)
                 } header: {
-                    Text("Add Friend by User ID")
+                    Text("Add Friend by Invite Code")
                 }
 
                 Section {
-                    TextField("User ID", text: $userIdInput)
-                        .textInputAutocapitalization(.never)
+                    TextField("Invite Code", text: $inviteCodeInput)
+                        .textInputAutocapitalization(.characters)
                         .autocorrectionDisabled()
-                        .font(.system(.body, design: .monospaced))
+                        .font(.system(.title3, design: .monospaced))
                 } header: {
-                    Text("User ID")
+                    Text("Invite Code")
                 } footer: {
-                    Text("Paste or type the full User ID shared by your friend")
+                    Text("Enter the 6-character code shared by your friend")
                 }
 
                 if let foundUser = matchingUser {
@@ -95,9 +96,9 @@ struct AddFriendSheet: View {
                     } header: {
                         Text("Match Found")
                     }
-                } else if !userIdInput.isEmpty {
+                } else if !inviteCodeInput.isEmpty {
                     Section {
-                        Text("No user found with this ID")
+                        Text("No user found with this code")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

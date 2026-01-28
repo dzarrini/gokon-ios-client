@@ -120,7 +120,7 @@ struct FriendDetailView: View {
 
                                 Spacer()
 
-                                Text("ID: \(friend.id.uuidString.prefix(8))")
+                                Text(friend.inviteCode)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                             }

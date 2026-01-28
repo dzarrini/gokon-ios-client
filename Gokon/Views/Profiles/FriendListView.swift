@@ -22,7 +22,7 @@ struct FriendListView: View {
                     ContentUnavailableView(
                         "No Friends Yet",
                         systemImage: "person.2",
-                        description: Text("Tap the + button to search and add friends by their User ID")
+                        description: Text("Tap the + button to add friends using their invite code")
                     )
                 } else {
                     List {

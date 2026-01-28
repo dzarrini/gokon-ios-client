@@ -10,21 +10,22 @@ struct MyProfileView: View {
                 VStack(spacing: 24) {
                     FriendHeaderView(user: user)
 
-                    // User ID section
+                    // Invite code section
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Your User ID")
+                        Text("Your Invite Code")
                             .font(.headline)
 
                         HStack {
-                            Text(user.id.uuidString)
-                                .font(.system(.caption, design: .monospaced))
-                                .foregroundStyle(.secondary)
+                            Text(user.inviteCode)
+                                .font(.system(.title2, design: .monospaced))
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.primary)
                                 .textSelection(.enabled)
 
                             Spacer()
 
                             Button {
-                                UIPasteboard.general.string = user.id.uuidString
+                                UIPasteboard.general.string = user.inviteCode
                             } label: {
                                 Label("Copy", systemImage: "doc.on.doc")
                                     .font(.caption)
@@ -34,7 +35,7 @@ struct MyProfileView: View {
                         .background(Color(.systemGray6))
                         .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                        Text("Share this ID with friends so they can add you")
+                        Text("Share this code with friends so they can add you")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
