@@ -2,13 +2,39 @@ import SwiftUI
 import SwiftData
 
 struct ParticipantListSection: View {
+    @Environment(\.modelContext) private var modelContext
     @Bindable var event: Event
     let currentUser: User?
     let isOrganizer: Bool
     @State private var showingAddSheet = false
 
+    private var acceptedParticipants: [(User, EventResponse)] {
+        participantsWithStatus(.accepted)
+    }
+
+    private var pendingParticipants: [(User, EventResponse)] {
+        participantsWithStatus(.pending)
+    }
+
+    private var declinedParticipants: [(User, EventResponse)] {
+        participantsWithStatus(.declined)
+    }
+
+    private func participantsWithStatus(_ status: RSVPStatus) -> [(User, EventResponse)] {
+        event.participants.compactMap { participant in
+            if let response = event.responses.first(where: { $0.user?.id == participant.id && $0.status == status }) {
+                return (participant, response)
+            }
+            return nil
+        }
+    }
+
+    private func responseFor(_ participant: User) -> EventResponse? {
+        event.responses.first(where: { $0.user?.id == participant.id })
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 16) {
             HStack {
                 Text("Participants")
                     .font(.headline)
@@ -33,48 +59,51 @@ struct ParticipantListSection: View {
                 )
                 .frame(height: 150)
             } else {
-                ForEach(event.participants) { participant in
-                    HStack(spacing: 12) {
-                        if let photoData = participant.photoData,
-                           let uiImage = UIImage(data: photoData) {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .scaledToFill()
-                                .frame(width: 40, height: 40)
-                                .clipShape(Circle())
-                        } else {
-                            Circle()
-                                .fill(Color.gray.opacity(0.3))
-                                .frame(width: 40, height: 40)
-                                .overlay {
-                                    Image(systemName: "person.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(.gray)
-                                }
-                        }
+                // Accepted section
+                if !acceptedParticipants.isEmpty {
+                    RSVPSection(
+                        title: "Accepted",
+                        status: .accepted,
+                        participants: acceptedParticipants,
+                        isOrganizer: isOrganizer,
+                        onRemove: removeParticipant
+                    )
+                }
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(participant.name)
-                                .font(.subheadline)
-                                .fontWeight(.medium)
+                // Pending section
+                if !pendingParticipants.isEmpty {
+                    RSVPSection(
+                        title: "Pending",
+                        status: .pending,
+                        participants: pendingParticipants,
+                        isOrganizer: isOrganizer,
+                        onRemove: removeParticipant
+                    )
+                }
 
-                            Text("\(participant.age) years • \(participant.gender)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                // Declined section
+                if !declinedParticipants.isEmpty {
+                    RSVPSection(
+                        title: "Declined",
+                        status: .declined,
+                        participants: declinedParticipants,
+                        isOrganizer: isOrganizer,
+                        onRemove: removeParticipant
+                    )
+                }
 
-                        Spacer()
-
-                        if isOrganizer {
-                            Button(role: .destructive) {
-                                removeParticipant(participant)
-                            } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.red.opacity(0.6))
-                            }
-                        }
-                    }
-                    .padding(.vertical, 4)
+                // Show participants without responses (legacy data)
+                let participantsWithoutResponse = event.participants.filter { participant in
+                    responseFor(participant) == nil
+                }
+                if !participantsWithoutResponse.isEmpty {
+                    RSVPSection(
+                        title: "No Response",
+                        status: .pending,
+                        participants: participantsWithoutResponse.map { ($0, EventResponse(user: $0, event: event)) },
+                        isOrganizer: isOrganizer,
+                        onRemove: removeParticipant
+                    )
                 }
             }
         }
@@ -86,9 +115,88 @@ struct ParticipantListSection: View {
     }
 
     private func removeParticipant(_ participant: User) {
+        // Remove the response
+        if let response = event.responses.first(where: { $0.user?.id == participant.id }) {
+            modelContext.delete(response)
+        }
+
+        // Remove from participants
         if let index = event.participants.firstIndex(where: { $0.id == participant.id }) {
             event.participants.remove(at: index)
         }
+    }
+}
+
+struct RSVPSection: View {
+    let title: String
+    let status: RSVPStatus
+    let participants: [(User, EventResponse)]
+    let isOrganizer: Bool
+    let onRemove: (User) -> Void
+
+    private var statusColor: Color {
+        switch status {
+        case .accepted: return .green
+        case .pending: return .orange
+        case .declined: return .red
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: status.icon)
+                    .foregroundStyle(statusColor)
+                    .font(.caption)
+
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.secondary)
+
+                Text("(\(participants.count))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            ForEach(participants, id: \.0.id) { participant, _ in
+                HStack(spacing: 12) {
+                    if let photoData = participant.photoData,
+                       let uiImage = UIImage(data: photoData) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 36, height: 36)
+                            .clipShape(Circle())
+                    } else {
+                        Circle()
+                            .fill(Color.gray.opacity(0.3))
+                            .frame(width: 36, height: 36)
+                            .overlay {
+                                Image(systemName: "person.fill")
+                                    .font(.caption2)
+                                    .foregroundStyle(.gray)
+                            }
+                    }
+
+                    Text(participant.name)
+                        .font(.subheadline)
+
+                    Spacer()
+
+                    if isOrganizer {
+                        Button(role: .destructive) {
+                            onRemove(participant)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.red.opacity(0.6))
+                        }
+                    }
+                }
+                .padding(.vertical, 2)
+            }
+        }
+        .padding(.vertical, 4)
     }
 }
 

@@ -16,6 +16,9 @@ final class Event {
     @Relationship(deleteRule: .nullify, inverse: \User.participatingEvents)
     var participants: [User]
 
+    @Relationship(deleteRule: .cascade, inverse: \EventResponse.event)
+    var responses: [EventResponse] = []
+
     init(
         id: UUID = UUID(),
         name: String,

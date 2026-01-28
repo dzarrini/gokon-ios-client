@@ -19,7 +19,7 @@ class PreviewData {
     let event1: Event
 
     init() {
-        let schema = Schema([User.self, Event.self])
+        let schema = Schema([User.self, Event.self, EventResponse.self])
         let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
 
         do {
@@ -92,6 +92,13 @@ class PreviewData {
             user5.friends = [user2]
             user6.friends = [user3]
 
+            // Create sample event responses
+            let response1 = EventResponse(user: user1, event: event1, status: .accepted)
+            let response2 = EventResponse(user: user2, event: event1, status: .accepted)
+            let response3 = EventResponse(user: user3, event: event1, status: .pending)
+            let response5 = EventResponse(user: user5, event: event1, status: .declined)
+            let response6 = EventResponse(user: user6, event: event1, status: .pending)
+
             // Insert into context
             container.mainContext.insert(user1)
             container.mainContext.insert(user2)
@@ -100,6 +107,11 @@ class PreviewData {
             container.mainContext.insert(user5)
             container.mainContext.insert(user6)
             container.mainContext.insert(event1)
+            container.mainContext.insert(response1)
+            container.mainContext.insert(response2)
+            container.mainContext.insert(response3)
+            container.mainContext.insert(response5)
+            container.mainContext.insert(response6)
 
         } catch {
             fatalError("Failed to create preview container: \(error.localizedDescription)")

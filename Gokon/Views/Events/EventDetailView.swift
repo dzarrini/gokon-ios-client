@@ -17,11 +17,30 @@ struct EventDetailView: View {
         return event.organizers.contains(where: { $0.id == currentUser.id })
     }
 
+    private var isParticipant: Bool {
+        guard let currentUser = currentUser else { return false }
+        return event.participants.contains(where: { $0.id == currentUser.id })
+    }
+
+    private var currentUserResponse: EventResponse? {
+        guard let currentUser = currentUser else { return nil }
+        return event.responses.first(where: { $0.user?.id == currentUser.id })
+    }
+
     var body: some View {
         ScrollView {
             VStack(spacing: 24) {
                 EventInfoSection(event: event)
                     .padding(.horizontal)
+
+                // RSVP section for participants
+                if isParticipant {
+                    RSVPResponseSection(
+                        currentResponse: currentUserResponse,
+                        onRespond: updateResponse
+                    )
+                    .padding(.horizontal)
+                }
 
                 ParticipantListSection(event: event, currentUser: currentUser, isOrganizer: isOrganizer)
                     .padding(.horizontal)
@@ -68,11 +87,101 @@ struct EventDetailView: View {
         modelContext.delete(event)
         dismiss()
     }
+
+    private func updateResponse(_ status: RSVPStatus) {
+        guard let currentUser = currentUser else { return }
+
+        if let response = currentUserResponse {
+            response.status = status
+        } else {
+            // Create a new response if one doesn't exist
+            let response = EventResponse(user: currentUser, event: event, status: status)
+            modelContext.insert(response)
+        }
+    }
+}
+
+struct RSVPResponseSection: View {
+    let currentResponse: EventResponse?
+    let onRespond: (RSVPStatus) -> Void
+
+    private var currentStatus: RSVPStatus {
+        currentResponse?.status ?? .pending
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Your Response")
+                .font(.headline)
+
+            HStack(spacing: 12) {
+                RSVPButton(
+                    title: "Accept",
+                    icon: "checkmark.circle.fill",
+                    color: .green,
+                    isSelected: currentStatus == .accepted
+                ) {
+                    onRespond(.accepted)
+                }
+
+                RSVPButton(
+                    title: "Decline",
+                    icon: "xmark.circle.fill",
+                    color: .red,
+                    isSelected: currentStatus == .declined
+                ) {
+                    onRespond(.declined)
+                }
+            }
+
+            if currentStatus != .pending {
+                Text("You have \(currentStatus == .accepted ? "accepted" : "declined") this event")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text("Please respond to this event invitation")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding()
+        .background(Color(.systemGray6))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+struct RSVPButton: View {
+    let title: String
+    let icon: String
+    let color: Color
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack {
+                Image(systemName: icon)
+                Text(title)
+            }
+            .font(.subheadline)
+            .fontWeight(.medium)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .background(isSelected ? color.opacity(0.2) : Color(.systemGray5))
+            .foregroundStyle(isSelected ? color : .primary)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(isSelected ? color : .clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
+    }
 }
 
 #Preview {
     NavigationStack {
-        EventDetailView(event: PreviewData.shared.event1, currentUser: PreviewData.shared.user1)
+        EventDetailView(event: PreviewData.shared.event1, currentUser: PreviewData.shared.user2)
             .modelContainer(PreviewData.shared.container)
     }
 }

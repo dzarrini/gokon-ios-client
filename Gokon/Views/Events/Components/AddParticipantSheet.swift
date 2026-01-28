@@ -3,6 +3,7 @@ import SwiftData
 
 struct AddParticipantSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \User.name) private var allUsers: [User]
 
     @Bindable var event: Event
@@ -89,6 +90,11 @@ struct AddParticipantSheet: View {
 
     private func addParticipant(_ user: User) {
         event.participants.append(user)
+
+        // Create an EventResponse with pending status
+        let response = EventResponse(user: user, event: event, status: .pending)
+        modelContext.insert(response)
+
         dismiss()
     }
 }
