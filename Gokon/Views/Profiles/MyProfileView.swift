@@ -2,7 +2,9 @@ import SwiftUI
 import SwiftData
 
 struct MyProfileView: View {
-    let user: User
+    @Bindable var user: User
+
+    @State private var showingEditProfile = false
 
     var body: some View {
         NavigationStack {
@@ -81,6 +83,18 @@ struct MyProfileView: View {
             }
             .navigationTitle("My Profile")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        showingEditProfile = true
+                    } label: {
+                        Text("Edit")
+                    }
+                }
+            }
+            .sheet(isPresented: $showingEditProfile) {
+                EditProfileView(user: user)
+            }
         }
     }
 }
