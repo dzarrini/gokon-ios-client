@@ -6,22 +6,16 @@ struct AddParticipantSheet: View {
     @Query(sort: \User.name) private var allUsers: [User]
 
     @Bindable var event: Event
+    let currentUser: User
 
     private var availableUsers: [User] {
-        // Get all organizer IDs
-        let organizerIds = Set(event.organizers.map { $0.id })
+        // Get current user's friend IDs
+        let currentUserFriendIds = Set(currentUser.friends.map { $0.id })
 
-        // Get all friends of all organizers
-        var organizerFriends: Set<UUID> = []
-        for organizer in event.organizers {
-            for friend in organizer.friends {
-                organizerFriends.insert(friend.id)
-            }
-        }
-
-        // Filter to show organizers and friends of organizers who are not already participants
+        // Filter to show only the current user (themselves) and their friends
+        // who are not already participants
         return allUsers.filter { user in
-            (organizerIds.contains(user.id) || organizerFriends.contains(user.id)) &&
+            (user.id == currentUser.id || currentUserFriendIds.contains(user.id)) &&
             !event.participants.contains(where: { $0.id == user.id })
         }
     }
@@ -33,7 +27,7 @@ struct AddParticipantSheet: View {
                     ContentUnavailableView(
                         "No One to Add",
                         systemImage: "person.2.slash",
-                        description: Text("All organizers and their friends are already participants.")
+                        description: Text("You and all your friends are already participants.")
                     )
                 } else {
                     List {
@@ -100,6 +94,6 @@ struct AddParticipantSheet: View {
 }
 
 #Preview {
-    AddParticipantSheet(event: PreviewData.shared.event1)
+    AddParticipantSheet(event: PreviewData.shared.event1, currentUser: PreviewData.shared.user1)
         .modelContainer(PreviewData.shared.container)
 }

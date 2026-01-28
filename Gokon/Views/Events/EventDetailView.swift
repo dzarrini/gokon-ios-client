@@ -23,7 +23,7 @@ struct EventDetailView: View {
                 EventInfoSection(event: event)
                     .padding(.horizontal)
 
-                ParticipantListSection(event: event, isOrganizer: isOrganizer)
+                ParticipantListSection(event: event, currentUser: currentUser, isOrganizer: isOrganizer)
                     .padding(.horizontal)
             }
             .padding(.vertical)

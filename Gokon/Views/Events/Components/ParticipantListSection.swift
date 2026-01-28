@@ -3,6 +3,7 @@ import SwiftData
 
 struct ParticipantListSection: View {
     @Bindable var event: Event
+    let currentUser: User?
     let isOrganizer: Bool
     @State private var showingAddSheet = false
 
@@ -78,7 +79,9 @@ struct ParticipantListSection: View {
             }
         }
         .sheet(isPresented: $showingAddSheet) {
-            AddParticipantSheet(event: event)
+            if let currentUser = currentUser {
+                AddParticipantSheet(event: event, currentUser: currentUser)
+            }
         }
     }
 
@@ -90,7 +93,7 @@ struct ParticipantListSection: View {
 }
 
 #Preview {
-    ParticipantListSection(event: PreviewData.shared.event1, isOrganizer: true)
+    ParticipantListSection(event: PreviewData.shared.event1, currentUser: PreviewData.shared.user1, isOrganizer: true)
         .modelContainer(PreviewData.shared.container)
         .padding()
 }
