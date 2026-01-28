@@ -13,36 +13,38 @@ struct MyProfileView: View {
                     FriendHeaderView(user: user)
 
                     // Invite code section
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Your Invite Code")
-                            .font(.headline)
+                    if let inviteCode = user.inviteCode {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text("Your Invite Code")
+                                .font(.headline)
 
-                        HStack {
-                            Text(user.inviteCode)
-                                .font(.system(.title2, design: .monospaced))
-                                .fontWeight(.semibold)
-                                .foregroundStyle(.primary)
-                                .textSelection(.enabled)
+                            HStack {
+                                Text(inviteCode)
+                                    .font(.system(.title2, design: .monospaced))
+                                    .fontWeight(.semibold)
+                                    .foregroundStyle(.primary)
+                                    .textSelection(.enabled)
 
-                            Spacer()
+                                Spacer()
 
-                            Button {
-                                UIPasteboard.general.string = user.inviteCode
-                            } label: {
-                                Label("Copy", systemImage: "doc.on.doc")
-                                    .font(.caption)
+                                Button {
+                                    UIPasteboard.general.string = inviteCode
+                                } label: {
+                                    Label("Copy", systemImage: "doc.on.doc")
+                                        .font(.caption)
+                                }
                             }
-                        }
-                        .padding()
-                        .background(Color(.systemGray6))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                            .padding()
+                            .background(Color(.systemGray6))
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
 
-                        Text("Share this code with friends so they can add you")
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
+                            Text("Share this code with friends so they can add you")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal)
 
                     if !user.bio.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {

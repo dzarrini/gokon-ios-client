@@ -7,6 +7,11 @@ struct ParticipantListSection: View {
     let currentUser: User?
     let isOrganizer: Bool
     @State private var showingAddSheet = false
+    @State private var showingError = false
+    @State private var errorMessage = ""
+    @State private var isRemoving = false
+
+    private let eventRepository = EventRepository()
 
     private var acceptedParticipants: [(User, EventResponse)] {
         participantsWithStatus(.accepted)
@@ -112,17 +117,56 @@ struct ParticipantListSection: View {
                 AddParticipantSheet(event: event, currentUser: currentUser)
             }
         }
+        .alert("Error", isPresented: $showingError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
+        }
+        .overlay {
+            if isRemoving {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                ProgressView()
+            }
+        }
     }
 
     private func removeParticipant(_ participant: User) {
-        // Remove the response
-        if let response = event.responses.first(where: { $0.user?.id == participant.id }) {
-            modelContext.delete(response)
-        }
+        isRemoving = true
 
-        // Remove from participants
-        if let index = event.participants.firstIndex(where: { $0.id == participant.id }) {
-            event.participants.remove(at: index)
+        Task {
+            do {
+                // Call API to remove participant
+                try await eventRepository.removeParticipant(
+                    eventUUID: event.id,
+                    participantUUID: participant.id
+                )
+
+                // Remove locally
+                await MainActor.run {
+                    if let response = event.responses.first(where: { $0.user?.id == participant.id }) {
+                        modelContext.delete(response)
+                    }
+
+                    if let index = event.participants.firstIndex(where: { $0.id == participant.id }) {
+                        event.participants.remove(at: index)
+                    }
+
+                    isRemoving = false
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isRemoving = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to remove participant. Please try again."
+                    showingError = true
+                    isRemoving = false
+                }
+            }
         }
     }
 }

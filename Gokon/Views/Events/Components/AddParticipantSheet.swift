@@ -9,12 +9,15 @@ struct AddParticipantSheet: View {
     @Bindable var event: Event
     let currentUser: User
 
+    @State private var showingError = false
+    @State private var errorMessage = ""
+    @State private var isAdding = false
+
+    private let eventRepository = EventRepository()
+
     private var availableUsers: [User] {
-        // Get current user's friend IDs
         let currentUserFriendIds = Set(currentUser.friends.map { $0.id })
 
-        // Filter to show only the current user (themselves) and their friends
-        // who are not already participants
         return allUsers.filter { user in
             (user.id == currentUser.id || currentUserFriendIds.contains(user.id)) &&
             !event.participants.contains(where: { $0.id == user.id })
@@ -83,19 +86,59 @@ struct AddParticipantSheet: View {
                     Button("Cancel") {
                         dismiss()
                     }
+                    .disabled(isAdding)
+                }
+            }
+            .alert("Error", isPresented: $showingError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(errorMessage)
+            }
+            .overlay {
+                if isAdding {
+                    Color.black.opacity(0.3)
+                        .ignoresSafeArea()
+                    ProgressView()
                 }
             }
         }
     }
 
     private func addParticipant(_ user: User) {
-        event.participants.append(user)
+        isAdding = true
 
-        // Create an EventResponse with pending status
-        let response = EventResponse(user: user, event: event, status: .pending)
-        modelContext.insert(response)
+        Task {
+            do {
+                // Call API to add participant
+                _ = try await eventRepository.addParticipant(
+                    eventUUID: event.id,
+                    participantUUID: user.id
+                )
 
-        dismiss()
+                // Add locally
+                await MainActor.run {
+                    event.participants.append(user)
+
+                    let response = EventResponse(user: user, event: event, status: .pending)
+                    modelContext.insert(response)
+
+                    isAdding = false
+                    dismiss()
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isAdding = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to add participant. Please try again."
+                    showingError = true
+                    isAdding = false
+                }
+            }
+        }
     }
 }
 

@@ -15,6 +15,9 @@ struct EditEventView: View {
 
     @State private var showingError = false
     @State private var errorMessage = ""
+    @State private var isSaving = false
+
+    private let eventRepository = EventRepository()
 
     init(event: Event) {
         self.event = event
@@ -73,10 +76,14 @@ struct EditEventView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveChanges()
+                    if isSaving {
+                        ProgressView()
+                    } else {
+                        Button("Save") {
+                            saveChanges()
+                        }
+                        .disabled(name.isEmpty)
                     }
-                    .disabled(name.isEmpty)
                 }
             }
             .alert("Error", isPresented: $showingError) {
@@ -94,13 +101,45 @@ struct EditEventView: View {
             return
         }
 
-        event.name = name
-        event.eventDate = eventDate
-        event.location = location
-        event.notes = notes
-        event.organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+        isSaving = true
+        let organizerUUIDs = Array(selectedOrganizerIds)
 
-        dismiss()
+        Task {
+            do {
+                // Call API to update event
+                try await eventRepository.updateEvent(
+                    eventUUID: event.id,
+                    name: name,
+                    eventDate: eventDate,
+                    location: location,
+                    notes: notes,
+                    organizerUUIDs: organizerUUIDs
+                )
+
+                // Update local SwiftData
+                await MainActor.run {
+                    event.name = name
+                    event.eventDate = eventDate
+                    event.location = location
+                    event.notes = notes
+                    event.organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+                    isSaving = false
+                    dismiss()
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isSaving = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to save event. Please try again."
+                    showingError = true
+                    isSaving = false
+                }
+            }
+        }
     }
 }
 

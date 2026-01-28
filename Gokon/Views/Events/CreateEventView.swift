@@ -14,6 +14,9 @@ struct CreateEventView: View {
 
     @State private var showingError = false
     @State private var errorMessage = ""
+    @State private var isCreating = false
+
+    private let eventRepository = EventRepository()
 
     var body: some View {
         NavigationStack {
@@ -63,10 +66,14 @@ struct CreateEventView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create") {
-                        createEvent()
+                    if isCreating {
+                        ProgressView()
+                    } else {
+                        Button("Create") {
+                            createEvent()
+                        }
+                        .disabled(name.isEmpty)
                     }
-                    .disabled(name.isEmpty)
                 }
             }
             .alert("Error", isPresented: $showingError) {
@@ -84,18 +91,51 @@ struct CreateEventView: View {
             return
         }
 
-        let organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+        isCreating = true
+        let organizerUUIDs = Array(selectedOrganizerIds)
 
-        let event = Event(
-            name: name,
-            eventDate: eventDate,
-            location: location,
-            notes: notes,
-            organizers: organizers
-        )
+        Task {
+            do {
+                // Call API to create event
+                let eventUUID = try await eventRepository.createEvent(
+                    name: name,
+                    eventDate: eventDate,
+                    location: location,
+                    notes: notes,
+                    organizerUUIDs: organizerUUIDs
+                )
 
-        modelContext.insert(event)
-        dismiss()
+                // Create local SwiftData event
+                await MainActor.run {
+                    let organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+
+                    let event = Event(
+                        id: eventUUID,
+                        name: name,
+                        eventDate: eventDate,
+                        location: location,
+                        notes: notes,
+                        organizers: organizers
+                    )
+
+                    modelContext.insert(event)
+                    isCreating = false
+                    dismiss()
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isCreating = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to create event. Please try again."
+                    showingError = true
+                    isCreating = false
+                }
+            }
+        }
     }
 }
 

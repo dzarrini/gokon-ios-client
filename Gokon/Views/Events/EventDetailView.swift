@@ -11,6 +11,12 @@ struct EventDetailView: View {
 
     @State private var showingEditSheet = false
     @State private var showingDeleteAlert = false
+    @State private var showingError = false
+    @State private var errorMessage = ""
+    @State private var isDeleting = false
+    @State private var isUpdatingRSVP = false
+
+    private let eventRepository = EventRepository()
 
     private var isOrganizer: Bool {
         guard let currentUser = currentUser else { return false }
@@ -81,22 +87,83 @@ struct EventDetailView: View {
         } message: {
             Text("Are you sure you want to delete this event? This action cannot be undone.")
         }
+        .alert("Error", isPresented: $showingError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(errorMessage)
+        }
+        .overlay {
+            if isDeleting || isUpdatingRSVP {
+                Color.black.opacity(0.3)
+                    .ignoresSafeArea()
+                ProgressView()
+            }
+        }
     }
 
     private func deleteEvent() {
-        modelContext.delete(event)
-        dismiss()
+        isDeleting = true
+
+        Task {
+            do {
+                // Call API to delete event
+                try await eventRepository.deleteEvent(eventUUID: event.id)
+
+                // Delete locally
+                await MainActor.run {
+                    modelContext.delete(event)
+                    isDeleting = false
+                    dismiss()
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isDeleting = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to delete event. Please try again."
+                    showingError = true
+                    isDeleting = false
+                }
+            }
+        }
     }
 
     private func updateResponse(_ status: RSVPStatus) {
         guard let currentUser = currentUser else { return }
 
-        if let response = currentUserResponse {
-            response.status = status
-        } else {
-            // Create a new response if one doesn't exist
-            let response = EventResponse(user: currentUser, event: event, status: status)
-            modelContext.insert(response)
+        isUpdatingRSVP = true
+
+        Task {
+            do {
+                // Call API to update RSVP
+                try await eventRepository.updateRSVP(eventUUID: event.id, status: status)
+
+                // Update locally
+                await MainActor.run {
+                    if let response = currentUserResponse {
+                        response.status = status
+                    } else {
+                        let response = EventResponse(user: currentUser, event: event, status: status)
+                        modelContext.insert(response)
+                    }
+                    isUpdatingRSVP = false
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isUpdatingRSVP = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to update RSVP. Please try again."
+                    showingError = true
+                    isUpdatingRSVP = false
+                }
+            }
         }
     }
 }

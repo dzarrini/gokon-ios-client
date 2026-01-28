@@ -16,7 +16,9 @@ struct EditProfileView: View {
 
     @State private var showingError = false
     @State private var errorMessage = ""
+    @State private var isSaving = false
 
+    private let userRepository = UserRepository()
     let genderOptions = ["Male", "Female", "Other"]
 
     init(user: User) {
@@ -68,10 +70,14 @@ struct EditProfileView: View {
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
-                        saveChanges()
+                    if isSaving {
+                        ProgressView()
+                    } else {
+                        Button("Save") {
+                            saveChanges()
+                        }
+                        .disabled(name.isEmpty)
                     }
-                    .disabled(name.isEmpty)
                 }
             }
             .alert("Error", isPresented: $showingError) {
@@ -94,14 +100,46 @@ struct EditProfileView: View {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
 
-        user.name = name
-        user.age = age
-        user.gender = gender
-        user.bio = bio
-        user.interests = interests
-        user.photoData = photoData
+        isSaving = true
 
-        dismiss()
+        Task {
+            do {
+                // Call API to update profile
+                try await userRepository.updateProfile(
+                    uuid: user.id,
+                    name: name,
+                    age: age,
+                    gender: gender,
+                    bio: bio,
+                    interests: interests,
+                    photoData: photoData
+                )
+
+                // Update local SwiftData
+                await MainActor.run {
+                    user.name = name
+                    user.age = age
+                    user.gender = gender
+                    user.bio = bio
+                    user.interests = interests
+                    user.photoData = photoData
+                    isSaving = false
+                    dismiss()
+                }
+            } catch let error as APIError {
+                await MainActor.run {
+                    errorMessage = error.localizedDescription
+                    showingError = true
+                    isSaving = false
+                }
+            } catch {
+                await MainActor.run {
+                    errorMessage = "Failed to save profile. Please try again."
+                    showingError = true
+                    isSaving = false
+                }
+            }
+        }
     }
 }
 

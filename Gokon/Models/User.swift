@@ -23,20 +23,8 @@ final class User {
     @Relationship(deleteRule: .nullify)
     var friends: [User] = []
 
-    // A short, shareable invite code derived from the user's ID
-    var inviteCode: String {
-        // Generate a 6-character code from the UUID
-        let hash = id.uuidString.utf8.reduce(0) { $0 &+ Int($1) }
-        let characters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // Excluding similar characters (0/O, 1/I/L)
-        var code = ""
-        var value = abs(hash)
-        for _ in 0..<6 {
-            let index = value % characters.count
-            code.append(characters[characters.index(characters.startIndex, offsetBy: index)])
-            value /= characters.count
-        }
-        return code
-    }
+    // Server-provided invite code for sharing with friends
+    var inviteCode: String?
 
     init(
         id: UUID = UUID(),
@@ -45,7 +33,8 @@ final class User {
         gender: String,
         bio: String = "",
         interests: [String] = [],
-        photoData: Data? = nil
+        photoData: Data? = nil,
+        inviteCode: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -54,5 +43,6 @@ final class User {
         self.bio = bio
         self.interests = interests
         self.photoData = photoData
+        self.inviteCode = inviteCode
     }
 }

@@ -120,9 +120,11 @@ struct FriendDetailView: View {
 
                                 Spacer()
 
-                                Text(friend.inviteCode)
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
+                                if let inviteCode = friend.inviteCode {
+                                    Text(inviteCode)
+                                        .font(.caption2)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                             .padding()
                             .background(Color(.systemGray6))
