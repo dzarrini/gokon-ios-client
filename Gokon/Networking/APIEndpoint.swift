@@ -32,7 +32,11 @@ enum APIEndpoint {
     // RSVP
     case updateRSVP(eventUUID: UUID)
 
+    #if DEBUG
+    private static let baseURL = "http://localhost:8080"
+    #else
     private static let baseURL = "https://gokon.com"
+    #endif
 
     var path: String {
         switch self {
