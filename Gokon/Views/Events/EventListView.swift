@@ -55,7 +55,7 @@ struct EventListView: View {
                     List {
                         ForEach(filteredEvents) { event in
                             NavigationLink(destination: EventDetailView(event: event, currentUser: currentUser)) {
-                                EventRowView(event: event)
+                                EventRowView(event: event, currentUser: currentUser)
                             }
                             .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                                 if isOrganizer(of: event) {
@@ -105,6 +105,6 @@ struct EventListView: View {
 }
 
 #Preview {
-    EventListView(currentUser: PreviewData.shared.user1)
+    EventListView(currentUser: PreviewData.shared.user2)
         .modelContainer(PreviewData.shared.container)
 }
