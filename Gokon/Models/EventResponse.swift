@@ -28,10 +28,8 @@ final class EventResponse {
     var id: UUID
     var status: RSVPStatus
 
-    @Relationship(deleteRule: .nullify)
     var user: User?
 
-    @Relationship(deleteRule: .nullify)
     var event: Event?
 
     init(id: UUID = UUID(), user: User, event: Event, status: RSVPStatus = .pending) {

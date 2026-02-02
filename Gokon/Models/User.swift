@@ -14,13 +14,10 @@ final class User {
     var photoData: Data?
 
     // Relationships
-    @Relationship(deleteRule: .nullify)
     var organizedEvents: [Event] = []
 
-    @Relationship(deleteRule: .nullify)
     var participatingEvents: [Event] = []
 
-    @Relationship(deleteRule: .nullify)
     var friends: [User] = []
 
     // Server-provided invite code for sharing with friends

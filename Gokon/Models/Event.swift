@@ -10,13 +10,10 @@ final class Event {
     var notes: String
 
     // Relationships
-    @Relationship(deleteRule: .nullify, inverse: \User.organizedEvents)
     var organizers: [User]
 
-    @Relationship(deleteRule: .nullify, inverse: \User.participatingEvents)
     var participants: [User]
 
-    @Relationship(deleteRule: .cascade, inverse: \EventResponse.event)
     var responses: [EventResponse] = []
 
     init(
