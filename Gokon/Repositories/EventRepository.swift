@@ -74,7 +74,7 @@ actor EventRepository {
 
     // MARK: - Add Participant
 
-    func addParticipant(eventUUID: UUID, participantUUID: UUID) async throws -> ParticipantDTO {
+    func addParticipant(eventUUID: UUID, participantUUID: UUID) async throws -> UserDTO {
         let request = AddParticipantRequest(participantUUID: participantUUID)
 
         let response: AddParticipantResponse = try await apiClient.request(

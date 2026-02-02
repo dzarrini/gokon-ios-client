@@ -97,7 +97,7 @@ struct AddParticipantRequest: Codable {
 }
 
 struct AddParticipantResponse: Codable {
-    let participant: ParticipantDTO
+    let participant: UserDTO
 }
 
 // MARK: - RSVP Models
