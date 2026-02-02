@@ -30,6 +30,7 @@ final class EventResponse {
 
     var user: User?
 
+    @Relationship
     var event: Event?
 
     init(id: UUID = UUID(), user: User, event: Event, status: RSVPStatus = .pending) {

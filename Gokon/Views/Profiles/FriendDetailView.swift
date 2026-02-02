@@ -45,34 +45,6 @@ struct FriendDetailView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                // Events section
-                if !user.participatingEvents.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Participating Events")
-                            .font(.headline)
-                            .padding(.horizontal)
-
-                        ForEach(user.participatingEvents) { event in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(event.name)
-                                        .font(.subheadline)
-                                        .fontWeight(.medium)
-
-                                    Text(event.eventDate, style: .date)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                                Spacer()
-                            }
-                            .padding()
-                            .background(Color(.systemGray6))
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .padding(.horizontal)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
 
                 // Friends section
                 VStack(alignment: .leading, spacing: 12) {

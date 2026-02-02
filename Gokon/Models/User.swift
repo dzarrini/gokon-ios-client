@@ -13,12 +13,13 @@ final class User {
     @Attribute(.externalStorage)
     var photoData: Data?
 
-    // Relationships
-    var organizedEvents: [Event] = []
-
-    var participatingEvents: [Event] = []
-
     var friends: [User] = []
+    
+    @Relationship
+    var organizedEvents: [Event] = []
+    
+    @Relationship
+    var participatingEvents: [Event] = []
 
     // Server-provided invite code for sharing with friends
     var inviteCode: String?

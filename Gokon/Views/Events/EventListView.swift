@@ -26,6 +26,10 @@ struct EventListView: View {
 
     private var filteredEvents: [Event] {
         let now = Date()
+        print("The number of Events, ", myEvents.count)
+        myEvents.forEach { event in
+            print(event.persistentModelID)
+        }
         switch selectedFilter {
         case .all:
             return myEvents
