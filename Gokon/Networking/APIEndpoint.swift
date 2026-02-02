@@ -33,7 +33,7 @@ enum APIEndpoint {
     case updateRSVP(eventUUID: UUID)
 
     #if DEBUG
-    private static let baseURL = "http://localhost:8080"
+    private static let baseURL = "http://jarvis.local"
     #else
     private static let baseURL = "https://gokon.com"
     #endif
