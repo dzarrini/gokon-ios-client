@@ -173,7 +173,8 @@ struct AddFriendSheet: View {
                             interests: friendDTO.interests,
                             inviteCode: friendDTO.inviteCode
                         )
-                        modelContext.insert(friend)
+                        user.friends.append(friend)
+                        modelContext.insert(user)
                     }
 
                     // Add friend bidirectionally

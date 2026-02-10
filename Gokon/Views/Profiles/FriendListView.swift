@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 
 struct FriendListView: View {
-    @Query(sort: \User.name) private var users: [User]
+    let currentUser: User?
 
     @State private var showingAddFriendSheet = false
     @State private var showingError = false
@@ -10,10 +10,6 @@ struct FriendListView: View {
     @State private var isRemoving = false
 
     private let userRepository = UserRepository()
-
-    private var currentUser: User? {
-        users.first
-    }
 
     private var friends: [User] {
         currentUser?.friends ?? []
@@ -108,6 +104,6 @@ struct FriendListView: View {
 }
 
 #Preview {
-    FriendListView()
+    FriendListView(currentUser: PreviewData.shared.user2)
         .modelContainer(PreviewData.shared.container)
 }

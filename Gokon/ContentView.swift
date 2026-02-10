@@ -21,7 +21,7 @@ struct ContentView: View {
                         Label("Events", systemImage: "calendar")
                     }
 
-                FriendListView()
+                FriendListView(currentUser: users.first)
                     .tabItem {
                         Label("Friends", systemImage: "person.2")
                     }
