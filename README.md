@@ -63,7 +63,10 @@ Gokon/
 
 - **SwiftData** for local persistence with model relationships
 - **Swift Actors** (`APIClient`, `AuthService`, repositories) for concurrency safety
-- **Repository Pattern** bridging REST API calls and local SwiftData storage
+- **Repository Pattern** bridging REST API calls and local SwiftData sto
+
+
+rage
 - **Bearer Token Auth** with Keychain-backed storage
 
 ## Backend
@@ -76,6 +79,12 @@ The app communicates with a REST API. Key endpoint groups:
 | Friends      | Add by invite code, remove                    |
 | Events       | CRUD operations, add/remove participants      |
 | RSVP         | Update response status per event              |
+
+## Demo
+
+This is a demo with [gokon-server](https://github.com/dzarrini/gokon-server) running on a local network. 
+
+https://github.com/user-attachments/assets/dcc5c1c8-7964-4adb-b69f-9e69381f19d9
 
 ## License
 
