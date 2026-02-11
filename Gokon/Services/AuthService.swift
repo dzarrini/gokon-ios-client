@@ -37,6 +37,14 @@ actor AuthService {
         }
         return UUID(uuidString: uuidString)
     }
+    
+    // Synchronous version for use in @Query predicates
+    nonisolated func getUserUUIDSync() -> UUID? {
+        guard let uuidString = try? KeychainHelper.readString(forKey: Keys.userUUID) else {
+            return nil
+        }
+        return UUID(uuidString: uuidString)
+    }
 
     func saveUserUUID(_ uuid: UUID) throws {
         try KeychainHelper.save(uuid.uuidString, forKey: Keys.userUUID)

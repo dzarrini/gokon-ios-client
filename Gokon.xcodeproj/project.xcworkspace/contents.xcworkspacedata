@@ -4,4 +4,10 @@
    <FileRef
       location = "self:">
    </FileRef>
+   <FileRef
+      location = "group:CurrentUserQuery.swift">
+   </FileRef>
+   <FileRef
+      location = "group:CURRENT_USER_FIX_SUMMARY.md">
+   </FileRef>
 </Workspace>

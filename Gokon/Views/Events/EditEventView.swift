@@ -3,7 +3,7 @@ import SwiftData
 
 struct EditEventView: View {
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \User.name) private var users: [User]
+    @Query private var allUsers: [User]
 
     @Bindable var event: Event
 
@@ -18,6 +18,18 @@ struct EditEventView: View {
     @State private var isSaving = false
 
     private let eventRepository = EventRepository()
+    
+    private var currentUser: User? {
+        guard let userUUID = AuthService.shared.getUserUUIDSync() else {
+            return nil
+        }
+        return allUsers.first { $0.id == userUUID }
+    }
+    
+    private var availableOrganizers: [User] {
+        guard let currentUser else { return [] }
+        return [currentUser] + currentUser.friends
+    }
 
     init(event: Event) {
         self.event = event
@@ -42,9 +54,9 @@ struct EditEventView: View {
                         .lineLimit(3...6)
                 }
 
-                if !users.isEmpty {
+                if !availableOrganizers.isEmpty {
                     Section("Organizers") {
-                        ForEach(users) { user in
+                        ForEach(availableOrganizers) { user in
                             Button {
                                 if selectedOrganizerIds.contains(user.id) {
                                     selectedOrganizerIds.remove(user.id)
@@ -122,7 +134,7 @@ struct EditEventView: View {
                     event.eventDate = eventDate
                     event.location = location
                     event.notes = notes
-                    event.organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+                    event.organizers = availableOrganizers.filter { selectedOrganizerIds.contains($0.id) }
                     isSaving = false
                     dismiss()
                 }

@@ -4,7 +4,7 @@ import SwiftData
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
-    @Query(sort: \User.name) private var users: [User]
+    @Query private var allUsers: [User]
 
     @State private var name = ""
     @State private var eventDate = Date()
@@ -17,6 +17,18 @@ struct CreateEventView: View {
     @State private var isCreating = false
 
     private let eventRepository = EventRepository()
+    
+    private var currentUser: User? {
+        guard let userUUID = AuthService.shared.getUserUUIDSync() else {
+            return nil
+        }
+        return allUsers.first { $0.id == userUUID }
+    }
+    
+    private var availableOrganizers: [User] {
+        guard let currentUser else { return [] }
+        return [currentUser] + currentUser.friends
+    }
 
     var body: some View {
         NavigationStack {
@@ -32,9 +44,9 @@ struct CreateEventView: View {
                         .lineLimit(3...6)
                 }
 
-                if !users.isEmpty {
+                if !availableOrganizers.isEmpty {
                     Section("Organizers") {
-                        ForEach(users) { user in
+                        ForEach(availableOrganizers) { user in
                             Button {
                                 if selectedOrganizerIds.contains(user.id) {
                                     selectedOrganizerIds.remove(user.id)
@@ -107,7 +119,7 @@ struct CreateEventView: View {
 
                 // Create local SwiftData event
                 await MainActor.run {
-                    let organizers = users.filter { selectedOrganizerIds.contains($0.id) }
+                    let organizers = availableOrganizers.filter { selectedOrganizerIds.contains($0.id) }
 
                     let event = Event(
                         id: eventUUID,

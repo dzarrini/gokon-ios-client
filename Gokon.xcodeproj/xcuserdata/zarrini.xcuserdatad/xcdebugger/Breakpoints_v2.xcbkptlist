@@ -18,6 +18,36 @@
             endingLineNumber = "129"
             landmarkName = "syncEventFromDTO(_:context:)"
             landmarkType = "7">
+            <Locations>
+               <Location
+                  uuid = "2F03AE48-9FB6-43A0-8D4E-6111D40233D2 - 50b3d57126afa503"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Gokon.EventRepository.syncEventFromDTO(_: Gokon.EventDTO, context: SwiftData.ModelContext) -&gt; Gokon.Event"
+                  moduleName = "Gokon.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/zarrini/Code/Gokon/Gokon/Repositories/EventRepository.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "129"
+                  endingLineNumber = "129">
+               </Location>
+               <Location
+                  uuid = "2F03AE48-9FB6-43A0-8D4E-6111D40233D2 - 50b3d57126afa503"
+                  shouldBeEnabled = "Yes"
+                  ignoreCount = "0"
+                  continueAfterRunningActions = "No"
+                  symbolName = "Gokon.EventRepository.syncEventFromDTO(_: Gokon.EventDTO, context: SwiftData.ModelContext) -&gt; Gokon.Event"
+                  moduleName = "Gokon.debug.dylib"
+                  usesParentBreakpointCondition = "Yes"
+                  urlString = "file:///Users/zarrini/Code/Gokon/Gokon/Repositories/EventRepository.swift"
+                  startingColumnNumber = "9223372036854775807"
+                  endingColumnNumber = "9223372036854775807"
+                  startingLineNumber = "129"
+                  endingLineNumber = "129">
+               </Location>
+            </Locations>
          </BreakpointContent>
       </BreakpointProxy>
       <BreakpointProxy

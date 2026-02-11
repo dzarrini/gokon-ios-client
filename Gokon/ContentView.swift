@@ -11,22 +11,29 @@ import SwiftData
 
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: \User.name) private var users: [User]
+    @Query private var allUsers: [User]
+    
+    private var currentUser: User? {
+        guard let userUUID = AuthService.shared.getUserUUIDSync() else {
+            return nil
+        }
+        return allUsers.first { $0.id == userUUID }
+    }
 
     var body: some View {
         ZStack {
             TabView {
-                EventListView(currentUser: users.first)
+                EventListView(currentUser: currentUser)
                     .tabItem {
                         Label("Events", systemImage: "calendar")
                     }
 
-                FriendListView(currentUser: users.first)
+                FriendListView(currentUser: currentUser)
                     .tabItem {
                         Label("Friends", systemImage: "person.2")
                     }
 
-                if let currentUser = users.first {
+                if let currentUser {
                     MyProfileView(user: currentUser)
                         .tabItem {
                             Label("My Profile", systemImage: "person.circle")
