@@ -30,6 +30,7 @@ actor APIClient {
         do {
             return try decoder.decode(T.self, from: data)
         } catch {
+            print(error)
             throw APIError.decodingError(error)
         }
     }

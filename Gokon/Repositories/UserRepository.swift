@@ -109,6 +109,130 @@ actor UserRepository {
         try await apiClient.request(endpoint: .getProfile(uuid: uuid))
     }
 
+    // MARK: - Snapshot Sync
+
+    func getSnapshot(uuid: UUID) async throws -> SnapshotResponse {
+        try await apiClient.request(endpoint: .getSnapshot(uuid: uuid))
+    }
+
+    @MainActor
+    func syncSnapshotToSwiftData(
+        snapshot: SnapshotResponse,
+        currentUserUUID: UUID,
+        context: ModelContext
+    ) throws {
+        // 1. Sync the current user profile
+        print(currentUserUUID)
+        let currentUser = syncUserFromDTO(snapshot.profile, into: context)
+
+        // 2. Sync friends
+        var syncedFriends: [User] = []
+        for friendDTO in snapshot.friends {
+            let friend = syncUserFromDTO(friendDTO, into: context)
+            syncedFriends.append(friend)
+        }
+        
+        // Update the current user's friends relationship
+        currentUser.friends = syncedFriends
+
+        // 3. Sync organized events
+        var syncedOrganizedEvents: [Event] = []
+        for eventDTO in snapshot.organizedEvents {
+            let event = syncEventFromDTO(eventDTO, context: context)
+            syncedOrganizedEvents.append(event)
+        }
+        currentUser.organizedEvents = syncedOrganizedEvents
+
+        // 4. Sync participating events
+        var syncedParticipatingEvents: [Event] = []
+        for eventDTO in snapshot.participatingEvents {
+            let event = syncEventFromDTO(eventDTO, context: context)
+            syncedParticipatingEvents.append(event)
+        }
+        currentUser.participatingEvents = syncedParticipatingEvents
+
+        // Save the context
+        try context.save()
+    }
+
+    @MainActor
+    private func syncEventFromDTO(_ dto: EventDTO, context: ModelContext) -> Event {
+        // First, sync all users (organizers and participants)
+        let organizerUsers = dto.organizers.map { syncUserFromDTO($0, into: context) }
+        let participantUsers = dto.participants.map { syncUserFromDTO($0, into: context) }
+        
+        // Try to find existing event
+        let descriptor = FetchDescriptor<Event>(
+            predicate: #Predicate { $0.id == dto.uuid }
+        )
+
+        let event: Event
+        if let existingEvent = try? context.fetch(descriptor).first {
+            // Update existing event
+            existingEvent.name = dto.name
+            existingEvent.eventDate = dto.eventDate
+            existingEvent.location = dto.location
+            existingEvent.notes = dto.notes
+            existingEvent.organizers = organizerUsers
+            existingEvent.participants = participantUsers
+            event = existingEvent
+        } else {
+            // Create new event
+            event = Event(
+                id: dto.uuid,
+                name: dto.name,
+                eventDate: dto.eventDate,
+                location: dto.location,
+                notes: dto.notes,
+                organizers: organizerUsers,
+                participants: participantUsers
+            )
+            context.insert(event)
+        }
+        
+        // Sync RSVP responses
+        syncEventResponses(dto.responses, for: event, context: context)
+        
+        return event
+    }
+    
+    @MainActor
+    private func syncEventResponses(_ responseDTOs: [EventResponseDTO], for event: Event, context: ModelContext) {
+        // Get existing responses for this event
+        var existingResponses = event.responses
+        
+        // Update or create responses
+        for responseDTO in responseDTOs {
+            // Find the user for this response
+            let userDescriptor = FetchDescriptor<User>(
+                predicate: #Predicate { $0.id == responseDTO.userUuid }
+            )
+            
+            guard let user = try? context.fetch(userDescriptor).first else {
+                continue // Skip if user not found
+            }
+            
+            // Find existing response for this user
+            if let existingResponse = existingResponses.first(where: { $0.user?.id == user.id }) {
+                // Update status
+                if let status = RSVPStatus(rawValue: responseDTO.status) {
+                    existingResponse.status = status
+                }
+            } else {
+                // Create new response
+                if let status = RSVPStatus(rawValue: responseDTO.status) {
+                    let newResponse = EventResponse(
+                        id: responseDTO.uuid,
+                        user: user,
+                        event: event,
+                        status: status
+                    )
+                    context.insert(newResponse)
+                }
+            }
+        }
+    }
+
     // MARK: - SwiftData Sync Helpers
 
     @MainActor

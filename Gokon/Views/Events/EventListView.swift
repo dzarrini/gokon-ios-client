@@ -6,6 +6,7 @@ struct EventListView: View {
     @Environment(\.modelContext) private var modelContext
 
     let currentUser: User?
+    var filterType: EventFilterType?
 
     @State private var showingCreateSheet = false
     @State private var selectedFilter: EventFilter = .upcoming
@@ -16,8 +17,29 @@ struct EventListView: View {
         case past = "Past"
     }
 
+    enum EventFilterType {
+        case organized
+        case participating
+    }
+
     private var myEvents: [Event] {
         guard let currentUser = currentUser else { return [] }
+        
+        // If filterType is specified, filter by organized or participating
+        if let filterType = filterType {
+            switch filterType {
+            case .organized:
+                return events.filter { event in
+                    event.organizers.contains(where: { $0.id == currentUser.id })
+                }
+            case .participating:
+                return events.filter { event in
+                    event.participants.contains(where: { $0.id == currentUser.id })
+                }
+            }
+        }
+        
+        // Otherwise show all events user is involved in
         return events.filter { event in
             event.organizers.contains(where: { $0.id == currentUser.id }) ||
             event.participants.contains(where: { $0.id == currentUser.id })
@@ -76,11 +98,17 @@ struct EventListView: View {
             }
             .navigationTitle("Events")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        showingCreateSheet = true
-                    } label: {
-                        Image(systemName: "plus")
+                if let currentUser = currentUser {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            showingCreateSheet = true
+                        } label: {
+                            Image(systemName: "plus")
+                        }
+                    }
+                    
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SyncButton(userUUID: currentUser.id)
                     }
                 }
 

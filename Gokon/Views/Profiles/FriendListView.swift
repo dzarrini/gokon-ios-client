@@ -4,6 +4,7 @@ import SwiftData
 struct FriendListView: View {
     let currentUser: User?
 
+    @Environment(\.modelContext) private var modelContext
     @State private var showingAddFriendSheet = false
     @State private var showingError = false
     @State private var errorMessage = ""
@@ -43,7 +44,7 @@ struct FriendListView: View {
             }
             .navigationTitle("Friends")
             .toolbar {
-                if let _ = currentUser {
+                if let currentUser = currentUser {
                     ToolbarItem(placement: .primaryAction) {
                         Button {
                             showingAddFriendSheet = true
@@ -51,6 +52,19 @@ struct FriendListView: View {
                             Image(systemName: "plus")
                         }
                     }
+                    
+                    ToolbarItem(placement: .topBarTrailing) {
+                        SyncButton(userUUID: currentUser.id)
+                    }
+                }
+            }
+            .refreshable {
+                // Pull-to-refresh sync
+                if let currentUser = currentUser {
+                    try? await SyncService.shared.syncSnapshot(
+                        userUUID: currentUser.id,
+                        context: modelContext
+                    )
                 }
             }
             .sheet(isPresented: $showingAddFriendSheet) {

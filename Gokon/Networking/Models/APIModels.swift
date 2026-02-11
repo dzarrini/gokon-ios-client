@@ -57,8 +57,17 @@ struct EventDTO: Codable {
     let eventDate: Date
     let location: String
     let notes: String
-    let organizers: [UUID]
-    let participants: [ParticipantDTO]
+    let organizers: [UserDTO]
+    let participants: [UserDTO]
+    let responses: [EventResponseDTO]
+    let myRsvpStatus: String? // Only present in participatingEvents
+}
+
+struct EventResponseDTO: Codable {
+    let uuid: UUID
+    let userUuid: UUID
+    let eventUuid: UUID
+    let status: String
 }
 
 struct ParticipantDTO: Codable {
@@ -113,9 +122,10 @@ struct UpdateRSVPResponse: Codable {
 // MARK: - Snapshot Models
 
 struct SnapshotResponse: Codable {
-    let user: UserDTO
+    let profile: UserDTO
     let friends: [UserDTO]
-    let events: [EventDTO]
+    let organizedEvents: [EventDTO]
+    let participatingEvents: [EventDTO]
 }
 
 // MARK: - Generic API Response
